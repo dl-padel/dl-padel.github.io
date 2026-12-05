@@ -1163,8 +1163,8 @@ function renderPlayer(id) {
     h += `</section><section><div class="sec-h"><h2>Big Stats</h2></div><div class="stats two">`;
     if (partners[0]) { const [pid, x] = partners[0]; h += tile("Favourite partner", plink(pid), "handshake"); }
     if (opps[0]) { const [pid, x] = opps[0]; h += tile("Biggest rival", plink(pid), "swords"); }
-    h += tile("Bagels served", r.bagS, "adjust");
-    h += tile("Bagels eaten", r.bagE, "adjust");
+    h += tile("Bagels served", r.bagS, "hand_meal");
+    h += tile("Bagels eaten", r.bagE, "restaurant");
     h += tile("Best win streak", r.best, "whatshot");
     if (courts[0]) { const [ct, x] = courts[0]; h += tile("Favourite court", esc(ct), "pin"); }
     h += `</div>`;
