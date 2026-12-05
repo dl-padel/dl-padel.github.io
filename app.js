@@ -1162,7 +1162,10 @@ function renderPlayer(id) {
     const courts = Object.entries(r.courts).sort(([a, x], [b, y]) => y.W - x.W || y.W / y.P - x.W / x.P || y.P - x.P || a - b);
     h += `</section><section><div class="sec-h"><h2>Big Stats</h2></div><div class="stats two">`;
     if (partners[0]) { const [pid, x] = partners[0]; h += tile("Favourite partner", plink(pid), "handshake"); }
-    if (opps[0]) { const [pid, x] = opps[0]; h += tile("Biggest rival", plink(pid), "swords"); }
+    // Biggest rival = the opponent they do worst against: highest share of matches lost to them (lost 1 of 1 beats
+    // lost 1 of 3), then most losses, then most played. With no losses at all it falls back to the most-played opponent.
+    const rival = [...opps].sort(([a, x], [b, y]) => y.L / y.P - x.L / x.P || y.L - x.L || y.P - x.P || pname(a).localeCompare(pname(b)))[0];
+    if (rival) h += tile("Biggest rival", plink(rival[0]), "swords");
     h += tile("Bagels served", r.bagS, "hand_meal");
     h += tile("Bagels eaten", r.bagE, "restaurant");
     h += tile("Best win streak", r.best, "whatshot");
