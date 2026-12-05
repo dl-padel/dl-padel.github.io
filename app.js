@@ -1141,7 +1141,7 @@ function renderPlayer(id) {
   const tile = (label, value, icon, hot) => `<div class="stat${hot ? " hot" : ""}"><span class="ms" aria-hidden="true">${icon}</span><b class="num"><span class="sv">${value}</span></b><small>${label}</small></div>`;
 
   // Hero: quick stats top left (rank "1/13" with the position large, then form; labels for screen readers only),
-  // photo bottom right on the purple glow and cage texture, the name again as a huge outlined texture behind the photo,
+  // photo bottom right on the purple glow and cage texture, the name again as a huge outlined texture behind the photo (scrolling, see heroMarquee),
   // big name along the bottom. Then the country flag under the form.
   const ranked = r && r.P >= LEAGUE_MIN;
   const rankedN = st.playerRows.filter(x => x.P >= LEAGUE_MIN).length;
@@ -1150,7 +1150,7 @@ function renderPlayer(id) {
   if (r) qs.push(["Form", `<span class="form">${formDots(r.form)}</span>`]);
   qs.push(["Country", playerFlag(id)]);
   const quick = `<dl class="p-qs">${qs.map(([label, val]) => `<div><dt class="sr">${label}</dt><dd>${val}</dd></div>`).join("")}</dl>`;
-  h += `<section class="p-hero">${quick}<div class="p-bgname" aria-hidden="true">${esc(name)} ${esc(name)}</div><img class="p-photo" src="${playerPhoto(id)}" alt="" aria-hidden="true" fetchpriority="high" decoding="async"><div class="p-id"><h2 style="--n:${Math.max(6, (name || "").length)}">${esc(name)}</h2></div></section>`;
+  h += `<section class="p-hero">${quick}<div class="p-bgname" aria-hidden="true"><div class="p-bgtrack">${`<span>${esc(name)}</span>`.repeat(6)}</div></div><img class="p-photo" src="${playerPhoto(id)}" alt="" aria-hidden="true" fetchpriority="high" decoding="async"><div class="p-id"><h2 style="--n:${Math.max(6, (name || "").length)}">${esc(name)}</h2></div></section>`;
 
   h += `<section>`;
   if (!r) h += `<div class="empty">No league matches yet.</div>`;
@@ -1185,10 +1185,27 @@ function renderPlayer(id) {
   // Keep the already-loading (or loaded) photo across live redraws: replacing the <img>
   // can make Safari cancel and restart the download, which left photos blank for 10-20s.
   const oldPhoto = app.querySelector(".p-hero .p-photo");
+  const oldName = app.querySelector(".p-hero .p-bgname");
   app.innerHTML = h;
   const newPhoto = app.querySelector(".p-hero .p-photo");
   if (oldPhoto && newPhoto && oldPhoto.getAttribute("src") === newPhoto.getAttribute("src")) newPhoto.replaceWith(oldPhoto);
+  // Same for the scrolling name, so a live update doesn't jump it back to the start.
+  const newName = app.querySelector(".p-bgname");
+  if (oldName && newName && oldName.textContent === newName.textContent) newName.replaceWith(oldName);
   wire();
+  heroMarquee();
+}
+
+// The huge name behind the profile photo scrolls slowly left to right on a loop, only while the hero is on screen.
+// The track holds the name 6 times; sliding it by exactly half (3 names) and repeating makes the loop seamless.
+let marqueeIO;
+function heroMarquee() {
+  marqueeIO?.disconnect();
+  const hero = app.querySelector(".p-hero"), track = hero?.querySelector(".p-bgtrack");
+  if (!track || !("IntersectionObserver" in window)) return;
+  if (!track.style.getPropertyValue("--dur")) track.style.setProperty("--dur", `${Math.max(20, track.scrollWidth / 2 / 30)}s`); // about 30px a second
+  marqueeIO = new IntersectionObserver(([en]) => hero.classList.toggle("playing", en.isIntersecting));
+  marqueeIO.observe(hero);
 }
 
 // ----- Add or edit a league match (scorers and admins) -----

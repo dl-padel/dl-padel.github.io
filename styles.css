@@ -211,8 +211,12 @@ tr.sep td{text-align:left;font-size:12px;line-height:16px;padding:8px 16px;color
 }
 /* The name again, huge and outlined only, as a texture: in front of the glow and cage, behind the photo, one line
    running off both sides (cropped by the hero's overflow-x:clip) and fading out towards the record card. */
-.p-bgname{position:absolute;left:-70px;bottom:16px;z-index:0;font-size:clamp(240px,77vw,320px);line-height:.9;white-space:nowrap;color:transparent;-webkit-text-stroke:2px rgba(213,186,255,.3);pointer-events:none;user-select:none;-webkit-mask-image:linear-gradient(to bottom,#000 35%,transparent 100%);mask-image:linear-gradient(to bottom,#000 35%,transparent 100%)}
-@media (min-width:700px){.p-bgname{left:-40px;right:0;overflow:hidden}}
+.p-bgname{position:absolute;left:0;right:0;bottom:16px;z-index:0;overflow:hidden;font-size:clamp(240px,77vw,320px);line-height:.9;white-space:nowrap;color:transparent;-webkit-text-stroke:2px rgba(213,186,255,.3);pointer-events:none;user-select:none;-webkit-mask-image:linear-gradient(to bottom,#000 35%,transparent 100%);mask-image:linear-gradient(to bottom,#000 35%,transparent 100%)}
+.p-bgtrack{display:flex;width:max-content;transform:translateX(-50%);animation:bgscroll var(--dur,60s) linear infinite paused}
+.p-bgtrack span{padding-right:.25em}
+.p-hero.playing .p-bgtrack{animation-play-state:running}
+@keyframes bgscroll{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.p-bgtrack{animation:none}}
 .p-id{position:absolute;left:20px;right:20px;bottom:20px;z-index:1}
 /* Soft dark glow behind the name, for contrast over the photo */
 .p-id::before{content:"";position:absolute;inset:-40px -20px -24px -36px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(10,9,13,.35),rgba(10,9,13,0) 90%)}
@@ -344,6 +348,9 @@ pre.recap{margin:0;padding:12px 14px;border-radius:12px;background:var(--surface
 /* Profile photo rises 60px as the header comes in (it sits behind the record panel, which hides its lower part) */
 .p-hero.rise .p-photo{transform:translateY(60px);opacity:0}
 .p-hero.rise.in .p-photo{transform:none;opacity:1;transition:transform .8s cubic-bezier(.2,.7,.2,1) .1s,opacity .5s ease .1s}
+/* The big name behind the photo fades in once the photo is mostly up, so it never shows on its own first */
+.p-hero.rise .p-bgname{opacity:0}
+.p-hero.rise.in .p-bgname{opacity:1;transition:opacity .9s ease .55s}
 /* Profile quick stats, top left of the header: rank (big position, small "/total", Kanit), form */
 .p-qs{position:absolute;top:16px;left:20px;z-index:1;margin:0;display:flex;flex-direction:column;gap:10px}
 .p-qs div{display:flex;align-items:center}
