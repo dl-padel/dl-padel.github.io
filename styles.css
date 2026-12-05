@@ -28,7 +28,7 @@ button,select{font:inherit;color:inherit}
 a{color:var(--primary)}
 :focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 /* Display face: Kanit Black Italic, always uppercase, for headings, big names and stat values (match card scores stay Roboto) */
-.bar-title h1,.sec-h h2,.comp-card h3,.p-hero h2,.pg-hero h1,.stat b{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:.02em}
+.bar-title h1,.sec-h h2,.comp-card h3,.p-hero h2,.p-bgname,.pg-hero h1,.stat b{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:.02em}
 .loading{padding:48px 16px;text-align:center;color:var(--on-surface-var)}
 
 /* Top app bar */
@@ -209,6 +209,10 @@ tr.sep td{text-align:left;font-size:12px;line-height:16px;padding:8px 16px;color
   .p-hero::after{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 160px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 160px),transparent)}
   .p-hero::before{-webkit-mask-image:radial-gradient(ellipse 62% 220px at 75% calc(100% - 220px),#000 0%,transparent 100%),linear-gradient(to right,#000 calc(100% - 160px),transparent);mask-image:radial-gradient(ellipse 62% 220px at 75% calc(100% - 220px),#000 0%,transparent 100%),linear-gradient(to right,#000 calc(100% - 160px),transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
 }
+/* The name again, huge and outlined only, as a texture: in front of the glow and cage, behind the photo, one line
+   running off both sides (cropped by the hero's overflow-x:clip) and fading out towards the record card. */
+.p-bgname{position:absolute;left:-70px;bottom:16px;z-index:0;font-size:clamp(240px,77vw,320px);line-height:.9;white-space:nowrap;color:transparent;-webkit-text-stroke:2px rgba(213,186,255,.3);pointer-events:none;user-select:none;-webkit-mask-image:linear-gradient(to bottom,#000 35%,transparent 100%);mask-image:linear-gradient(to bottom,#000 35%,transparent 100%)}
+@media (min-width:700px){.p-bgname{left:-40px;right:0;overflow:hidden}}
 .p-id{position:absolute;left:20px;right:20px;bottom:20px;z-index:1}
 /* Soft dark glow behind the name, for contrast over the photo */
 .p-id::before{content:"";position:absolute;inset:-40px -20px -24px -36px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(10,9,13,.35),rgba(10,9,13,0) 90%)}
@@ -345,10 +349,11 @@ pre.recap{margin:0;padding:12px 14px;border-radius:12px;background:var(--surface
 .p-qs div{display:flex;align-items:center}
 .p-qs dd{margin:0;display:flex;align-items:baseline;color:var(--on-surface)}
 .p-qs dd b,.p-qs dd small{font-family:var(--display);font-style:italic;font-weight:900;letter-spacing:.02em}
-.p-qs dd b{font-size:32px;line-height:1}
-.p-qs dd small{font-size:16px;color:var(--on-surface-var);margin-left:2px}
+.p-qs dd b{font-size:48px;line-height:1}
+.p-qs dd small{font-size:20px;color:var(--on-surface-var);margin-left:2px}
 .p-qs .form{gap:6px}
 .p-qs .fchip{width:10px;height:10px}
+.p-qs .flag{display:block;border-radius:2px}
 /* Pinned rank column must be exactly 40px so the pinned name column (left:40px)
    sits flush against it; otherwise scrolled numbers show through the gap. */
 table.lt.full th.pos,table.lt.full td.pos{width:40px;min-width:40px;max-width:40px}

@@ -1109,6 +1109,14 @@ function recordPanel(r) {
 // Profile photos, matched by player name for now (lowercase). Anyone without one gets the placeholder.
 // Photos are 640px-wide transparent WebPs, cropped head-and-shoulders to match each other.
 const PHOTOS = { "mitch": "mitch", "cally": "cally", "chris c": "chris-c", "ben s": "ben-s", "benji": "benji", "andreas": "andreas", "harry": "harry", "dan": "dan", "daniel": "dan", "jack": "jack", "joe": "joe", "nico": "nico", "piers": "piers", "rodrigo": "rodrigo" };
+// Country flag on profiles, matched by name like PHOTOS. Everyone is England unless listed here.
+const COUNTRY = { "rodrigo": "es", "nico": "fr" };
+const FLAGS = {
+  eng: ["England", `<rect width="24" height="16" fill="#fff"/><rect x="10" width="4" height="16" fill="#ce1124"/><rect y="6" width="24" height="4" fill="#ce1124"/>`],
+  es: ["Spain", `<rect width="24" height="16" fill="#aa151b"/><rect y="4" width="24" height="8" fill="#f1bf00"/>`],
+  fr: ["France", `<rect width="24" height="16" fill="#fff"/><rect width="8" height="16" fill="#002654"/><rect x="16" width="8" height="16" fill="#ce1126"/>`],
+};
+const playerFlag = id => { const [label, svg] = FLAGS[COUNTRY[(pname(id) || "").trim().toLowerCase()] || "eng"]; return `<svg class="flag" width="24" height="16" viewBox="0 0 24 16" role="img" aria-label="${label}">${svg}</svg>`; };
 const playerPhoto = id => { const f = PHOTOS[(pname(id) || "").trim().toLowerCase()]; return f ? `img/players/${f}.webp` : "img/player-default.webp"; };
 // Fetch every player photo in the background (they're small) so profiles open with the photo ready.
 // The Image objects are kept so the downloads finish even if the page redraws.
@@ -1133,14 +1141,16 @@ function renderPlayer(id) {
   const tile = (label, value, icon, hot) => `<div class="stat${hot ? " hot" : ""}"><span class="ms" aria-hidden="true">${icon}</span><b class="num"><span class="sv">${value}</span></b><small>${label}</small></div>`;
 
   // Hero: quick stats top left (rank "1/13" with the position large, then form; labels for screen readers only),
-  // photo bottom right on the purple glow and cage texture, big name (with a flame when on fire) along the bottom.
+  // photo bottom right on the purple glow and cage texture, the name again as a huge outlined texture behind the photo,
+  // big name along the bottom. Then the country flag under the form.
   const ranked = r && r.P >= LEAGUE_MIN;
   const rankedN = st.playerRows.filter(x => x.P >= LEAGUE_MIN).length;
   const rankVal = ranked ? `<b class="num">${st.playerRows.indexOf(r) + 1}</b><small class="num">/${rankedN}</small>` : `<b>–</b>`;
   const qs = [["Rank", rankVal]];
   if (r) qs.push(["Form", `<span class="form">${formDots(r.form)}</span>`]);
+  qs.push(["Country", playerFlag(id)]);
   const quick = `<dl class="p-qs">${qs.map(([label, val]) => `<div><dt class="sr">${label}</dt><dd>${val}</dd></div>`).join("")}</dl>`;
-  h += `<section class="p-hero">${quick}<img class="p-photo" src="${playerPhoto(id)}" alt="" aria-hidden="true" fetchpriority="high" decoding="async"><div class="p-id"><h2 style="--n:${Math.max(6, (name || "").length)}">${esc(name)}</h2></div></section>`;
+  h += `<section class="p-hero">${quick}<div class="p-bgname" aria-hidden="true">${esc(name)} ${esc(name)}</div><img class="p-photo" src="${playerPhoto(id)}" alt="" aria-hidden="true" fetchpriority="high" decoding="async"><div class="p-id"><h2 style="--n:${Math.max(6, (name || "").length)}">${esc(name)}</h2></div></section>`;
 
   h += `<section>`;
   if (!r) h += `<div class="empty">No league matches yet.</div>`;
