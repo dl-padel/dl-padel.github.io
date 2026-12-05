@@ -1196,7 +1196,7 @@ function renderPlayer(id) {
   heroMarquee();
 }
 
-// The huge name behind the profile photo scrolls slowly left to right on a loop, only while the hero is on screen.
+// The huge name behind the profile photo scrolls slowly right to left on a loop, only while the hero is on screen.
 // The track holds the name 6 times; sliding it by exactly half (3 names) and repeating makes the loop seamless.
 let marqueeIO;
 function heroMarquee() {

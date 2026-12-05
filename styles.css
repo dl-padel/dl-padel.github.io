@@ -212,10 +212,10 @@ tr.sep td{text-align:left;font-size:12px;line-height:16px;padding:8px 16px;color
 /* The name again, huge and outlined only, as a texture: in front of the glow and cage, behind the photo, one line
    running off both sides (cropped by the hero's overflow-x:clip) and fading out towards the record card. */
 .p-bgname{position:absolute;left:0;right:0;bottom:16px;z-index:0;overflow:hidden;font-size:clamp(240px,77vw,320px);line-height:.9;white-space:nowrap;color:transparent;-webkit-text-stroke:2px rgba(213,186,255,.3);pointer-events:none;user-select:none;-webkit-mask-image:linear-gradient(to bottom,#000 35%,transparent 100%);mask-image:linear-gradient(to bottom,#000 35%,transparent 100%)}
-.p-bgtrack{display:flex;width:max-content;transform:translateX(-50%);animation:bgscroll var(--dur,60s) linear infinite paused}
+.p-bgtrack{display:flex;width:max-content;animation:bgscroll var(--dur,60s) linear infinite paused}
 .p-bgtrack span{padding-right:.25em}
 .p-hero.playing .p-bgtrack{animation-play-state:running}
-@keyframes bgscroll{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@keyframes bgscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.p-bgtrack{animation:none}}
 .p-id{position:absolute;left:20px;right:20px;bottom:20px;z-index:1}
 /* Soft dark glow behind the name, for contrast over the photo */
