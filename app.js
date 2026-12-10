@@ -878,7 +878,10 @@ function leagueStats(until) {
         m.sets.forEach(st => { if (st.ta == null || st.tb == null) return; (side === "a" ? st.ta > st.tb : st.tb > st.ta) ? r.tbW++ : r.tbL++; });
         const mate = mine[1 - i], pt = r.partners[mate] ||= { P: 0, W: 0 };
         pt.P++; if (won) pt.W++;
-        theirs.forEach(o => { const op = r.opps[o] ||= { P: 0, W: 0, L: 0 }; op.P++; won ? op.W++ : op.L++; });
+        theirs.forEach(o => {
+          const op = r.opps[o] ||= { P: 0, W: 0, L: 0, SL: 0, GL: 0 }; op.P++; won ? op.W++ : op.L++;
+          m.sets.forEach(st => { const [me, them] = side === "a" ? [st.a, st.b] : [st.b, st.a]; op.GL += them; if (them > me) op.SL++; });
+        });
         if (m.court) { const ct = r.courts[m.court] ||= { P: 0, W: 0 }; ct.P++; if (won) ct.W++; }
       });
       const key = mine.slice().sort().join("|");
@@ -1162,9 +1165,8 @@ function renderPlayer(id) {
     const courts = Object.entries(r.courts).sort(([a, x], [b, y]) => y.W - x.W || y.W / y.P - x.W / x.P || y.P - x.P || a - b);
     h += `</section><section><div class="sec-h"><h2>Big Stats</h2></div><div class="stats two">`;
     if (partners[0]) { const [pid, x] = partners[0]; h += tile("Favourite partner", plink(pid), "handshake"); }
-    // Biggest rival = the opponent they have lost to most; ties go to the worse record against them (lost 1 of 1 beats
-    // lost 1 of 3), then most played. With no losses at all it falls back to the most-played opponent.
-    const rival = [...opps].sort(([a, x], [b, y]) => y.L - x.L || y.L / y.P - x.L / x.P || y.P - x.P || pname(a).localeCompare(pname(b)))[0];
+    // Biggest rival = the opponent they have lost most matches to, then most sets, then most games.
+    const rival = [...opps].sort(([a, x], [b, y]) => y.L - x.L || y.SL - x.SL || y.GL - x.GL || pname(a).localeCompare(pname(b)))[0];
     if (rival) h += tile("Biggest rival", plink(rival[0]), "swords");
     h += tile("Bagels served", r.bagS, "hand_meal");
     h += tile("Bagels eaten", r.bagE, "restaurant");
