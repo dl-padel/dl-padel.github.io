@@ -876,8 +876,9 @@ function leagueStats(until) {
       mine.forEach((id, i) => {
         const r = P(id); addResult(r, won, s, side); r.bagS += bagS; r.bagE += bagE;
         m.sets.forEach(st => { if (st.ta == null || st.tb == null) return; (side === "a" ? st.ta > st.tb : st.tb > st.ta) ? r.tbW++ : r.tbL++; });
-        const mate = mine[1 - i], pt = r.partners[mate] ||= { P: 0, W: 0 };
+        const mate = mine[1 - i], pt = r.partners[mate] ||= { P: 0, W: 0, SW: 0, GW: 0 };
         pt.P++; if (won) pt.W++;
+        m.sets.forEach(st => { const [me, them] = side === "a" ? [st.a, st.b] : [st.b, st.a]; pt.GW += me; if (me > them) pt.SW++; });
         theirs.forEach(o => {
           const op = r.opps[o] ||= { P: 0, W: 0, L: 0, SL: 0, GL: 0 }; op.P++; won ? op.W++ : op.L++;
           m.sets.forEach(st => { const [me, them] = side === "a" ? [st.a, st.b] : [st.b, st.a]; op.GL += them; if (them > me) op.SL++; });
@@ -1164,7 +1165,9 @@ function renderPlayer(id) {
     // Favourite court = most wins there; ties go to the better win rate, then most played (so with no wins yet, the most-played court).
     const courts = Object.entries(r.courts).sort(([a, x], [b, y]) => y.W - x.W || y.W / y.P - x.W / x.P || y.P - x.P || a - b);
     h += `</section><section><div class="sec-h"><h2>Big Stats</h2></div><div class="stats two">`;
-    if (partners[0]) { const [pid, x] = partners[0]; h += tile("Favourite partner", plink(pid), "handshake"); }
+    // Favourite partner = the partner they have won most matches with, then most sets, then most games.
+    const fav = [...partners].sort(([a, x], [b, y]) => y.W - x.W || y.SW - x.SW || y.GW - x.GW || pname(a).localeCompare(pname(b)))[0];
+    if (fav) h += tile("Favourite partner", plink(fav[0]), "handshake");
     // Biggest rival = the opponent they have lost most matches to, then most sets, then most games.
     const rival = [...opps].sort(([a, x], [b, y]) => y.L - x.L || y.SL - x.SL || y.GL - x.GL || pname(a).localeCompare(pname(b)))[0];
     if (rival) h += tile("Biggest rival", plink(rival[0]), "swords");
