@@ -587,6 +587,13 @@ function renderAdmin() {
     S.recapShift = shift;
   }
 
+  // Export: every league match, player and comp as one JSON file (for the Wrapped video and as a backup). Sample matches are left out.
+  if (S.leagueReady && !S.leagueError) {
+    const nReal = leagueMatches().filter(m => !m.sample).length;
+    h += `<section><div class="sec-h"><h2>Export league data</h2></div><div class="card"><p class="hint">Downloads one file with all ${nReal} league matches, the player list and the competitions. Sample data and who entered each score are left out.</p>`
+      + `<div class="row"><button class="btn tonal" id="exp-dl"><span class="ms">download</span>Download</button>${navigator.canShare ? `<button class="btn tonal" id="exp-share"><span class="ms">share</span>Share</button>` : ""}</div></div></section>`;
+  }
+
   h += `<section><div class="sec-h"><h2>League sample data</h2></div><div class="card">`;
   if (!S.leagueReady) h += `<p class="hint">Loading…</p>`;
   else if (S.leagueError) h += `<p class="hint">Couldn't load the league (${esc(S.leagueError.code || "error")}).</p>`;
@@ -608,6 +615,16 @@ function renderAdmin() {
   const rc = document.getElementById("rc-copy"); if (rc) rc.onclick = async () => {
     try { await navigator.clipboard.writeText(weeklyRecap(S.recapWs)); rc.innerHTML = '<span class="ms">check</span>Copied'; }
     catch { rc.textContent = "Couldn't copy"; }
+  };
+  const expFile = () => new File([JSON.stringify(leagueExport(), null, 2)], `dl-padel-league-${todayISO()}.json`, { type: "application/json" });
+  const ed = document.getElementById("exp-dl"); if (ed) ed.onclick = () => {
+    const url = URL.createObjectURL(expFile()), link = Object.assign(document.createElement("a"), { href: url, download: expFile().name });
+    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  };
+  const es = document.getElementById("exp-share"); if (es) es.onclick = async () => {
+    const f = expFile();
+    if (!navigator.canShare({ files: [f] })) { ed.click(); return; }
+    try { await navigator.share({ files: [f], title: "DL Padel league data" }); } catch {}
   };
   sampleBtn(document.getElementById("addsample"), loadSampleLeague, n => `Added ${n} sample matches. Have a look at the league.`);
   sampleBtn(document.getElementById("newsample"), loadSampleLeague, n => `Swapped in a new sample set of ${n} matches, with times and courts.`);
@@ -841,6 +858,23 @@ const pctText = r => r.P ? Math.round(pct(r) * 100) + "%" : "–";
 const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const msOf = t => (t && typeof t.toMillis === "function") ? t.toMillis() : (typeof t === "number" ? t : Date.now());
 // Oldest first: by date, then by when it was entered.
+// Everything for the league export, with names filled in so the file reads on its own.
+function leagueExport() {
+  const iso = t => t?.toDate ? t.toDate().toISOString() : (t || null);
+  const names = ids => (ids || []).map(pname);
+  return {
+    exportedAt: new Date().toISOString(),
+    players: Object.entries(S.players).map(([id, p]) => ({ id, name: p.name })).sort((x, y) => x.name.localeCompare(y.name)),
+    league: leagueMatches().filter(m => !m.sample).map(m => ({
+      id: m.id, date: m.date || null, time: m.time || null, court: m.court || null,
+      a: m.a, b: m.b, aNames: names(m.a), bNames: names(m.b),
+      sets: (m.sets || []).map(s => ({ a: s.a, b: s.b, ta: s.ta ?? null, tb: s.tb ?? null })),
+      createdAt: iso(m.createdAt), updatedAt: iso(m.updatedAt),
+    })),
+    comps: Object.entries(S.comps || {}).map(([id, c]) => ({ id, ...c, teams: (c.teams || []).map(t => ({ ...t, names: [pname(t.p1), pname(t.p2)] })) })),
+  };
+}
+
 function leagueMatches() {
   return Object.entries(S.league).map(([id, m]) => ({ id, ...m }))
     .filter(m => Array.isArray(m.a) && Array.isArray(m.b) && Array.isArray(m.sets))
