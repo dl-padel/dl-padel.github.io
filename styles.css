@@ -298,6 +298,8 @@ main > details.week + details.week{margin-top:-18px}
 table.mc-t{table-layout:fixed}
 table.mc-t col.c-w{width:30px}
 table.mc-t col.c-set{width:34px}
+/* The last set column also carries the table's 16px right edge padding (12px more than the 4px between cells), so it is 12px wider to keep the three sets evenly spaced */
+table.mc-t col.c-set:last-child{width:46px}
 table.mc-t col.c-sc{width:48px}
 table.mc-t td{line-height:24px;padding:10px 4px;border-top:0}
 table.mc-t tbody tr td{background:none}
